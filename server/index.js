@@ -127,8 +127,20 @@ if (shouldServeFrontend) {
 }
 
 app.use((err, req, res, next) => {
+    if (err && err.type === 'entity.parse.failed') {
+        return res.status(400).json({ error: 'Invalid JSON body' })
+    }
     console.error(err.stack)
     res.status(500).json({ error: 'Something went wrong!' })
+})
+
+process.on('unhandledRejection', (reason) => {
+    console.error('Unhandled promise rejection:', reason)
+})
+
+process.on('uncaughtException', (error) => {
+    console.error('Uncaught exception:', error)
+    process.exit(1)
 })
 
 if (path.resolve(process.argv[1] || '') === path.resolve(__filename)) {

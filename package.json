@@ -18,7 +18,7 @@
     "audit": "npm audit --audit-level=moderate",
     "docker:build": "docker build -t laowang-sub-converter:latest .",
     "docker:run": "docker run --rm -p 3000:3000 laowang-sub-converter:latest",
-    "docker:compose": "docker-compose up -d"
+    "docker:compose": "docker compose up -d"
   },
   "keywords": [
     "subscription",

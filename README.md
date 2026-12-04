@@ -7,6 +7,9 @@
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20.19-339933?logo=node.js&logoColor=white)](package.json)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
+> 🌐 **在线演示：[https://sub.199060.xyz](https://sub.199060.xyz)** — 无需部署，直接粘贴订阅链接试用转换、合并、节点检测和短链接。
+> [English](README_EN.md)
+
 ## 演示
 
 ![演示：粘贴订阅链接 → 选择 Clash → 生成可导入配置](docs/images/demo.gif)
@@ -37,6 +40,8 @@
 </details>
 
 ## 核心功能
+
+支持 12 种输入协议、21 个目标客户端、5 档规则模板；转换、合并、节点检测、短链接四合一，另有 SSRF 防护、全局限流、可选 ADMIN_TOKEN 鉴权、非 root 只读容器。
 
 - **订阅转换**：输入订阅地址，生成 YAML、JSON、CONF 或分享链接。
 - **订阅合并**：批量拉取最多 20 个订阅，支持精确去重、排序、关键词过滤、重命名和地区标识。
@@ -166,6 +171,11 @@ curl -fsSL "https://raw.githubusercontent.com/tony-wang1990/laowang-sub-converte
 
 ## Docker Compose 部署
 
+两种用法：
+
+- **拉取镜像（推荐）**：用下面内联的 `docker-compose.yml`（GHCR 镜像 + `./data` 绑定挂载），执行 `docker compose pull && docker compose up -d`。
+- **仓库自带文件**：仓库根目录的 `docker-compose.yml` 是本地构建（`build: .`）+ 命名卷 `laowang-data`，在仓库目录执行 `docker compose up -d --build`，再用 `docker compose ps` 与 `curl http://127.0.0.1:3000/healthz` 检查。
+
 创建 `docker-compose.yml`：
 
 ```yaml
@@ -178,7 +188,7 @@ services:
       PORT: 3000
       DATA_DIR: /app/data
       ALLOW_PRIVATE_SUBSCRIPTION_URLS: "0"
-      PUBLIC_BASE_URL: ""
+      PUBLIC_BASE_URL: "" # 使用域名时改为 https://你的域名，见“HTTPS 与反向代理”一节
     ports:
       - "3000:3000"
     volumes:
@@ -316,6 +326,12 @@ sudo chmod 750 /opt/laowang-sub-converter/data
 
 ```http
 GET /api/convert?target=clashmeta&url=https%3A%2F%2Fexample.com%2Fsub
+```
+
+可直接复制的示例：
+
+```bash
+curl "http://127.0.0.1:3000/api/convert?target=clashmeta&url=https%3A%2F%2Fexample.com%2Fsub" -o config.yaml
 ```
 
 常用参数：
@@ -553,6 +569,10 @@ docker restart laowang-sub-converter
 - 这是订阅处理工具，不负责验证节点来源是否合法或可信。请勿处理未知来源的敏感订阅。
 
 发现安全问题请按 [SECURITY.md](SECURITY.md) 的方式私密报告，不要直接公开提 Issue。
+
+## 参与贡献
+
+见 [CONTRIBUTING.md](CONTRIBUTING.md)。变更记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## License
 

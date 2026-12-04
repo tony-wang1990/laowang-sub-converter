@@ -7,6 +7,8 @@ A self-hosted subscription conversion, merging, health-check and distribution pl
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20.19-339933?logo=node.js&logoColor=white)](package.json)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
+> 🌐 **Live demo: [https://sub.199060.xyz](https://sub.199060.xyz)** — try conversion, merging, node checks and short links with no install.
+
 ## Demo
 
 ![Demo: paste a subscription URL → pick Clash → generate an importable config](docs/images/demo.gif)
@@ -39,6 +41,8 @@ A self-hosted subscription conversion, merging, health-check and distribution pl
 </details>
 
 ## Features
+
+12 input protocols, 21 target clients, 5 rule presets — conversion, merging, node checks and short links in one service, with SSRF protection, global rate limiting, optional ADMIN_TOKEN auth and a non-root read-only container.
 
 - **Subscription conversion**: paste a subscription URL and get YAML, JSON, CONF or share links.
 - **Subscription merging**: pull up to 20 subscriptions in one batch, with exact dedupe, sorting, keyword filtering, renaming and region flags.
@@ -139,7 +143,39 @@ docker compose ps
 curl http://127.0.0.1:3000/healthz
 ```
 
+### Custom port
+
+To use host port `8080`, for example:
+
+```bash
+curl -fsSL "https://raw.githubusercontent.com/tony-wang1990/laowang-sub-converter/main/scripts/deploy.sh?$(date +%s)" |
+  sudo env PORT=8080 bash
+```
+
+Open the corresponding port in the cloud security group and the host firewall as well.
+
+### Status, logs and uninstall
+
+```bash
+# Check status
+curl -fsSL "https://raw.githubusercontent.com/tony-wang1990/laowang-sub-converter/main/scripts/deploy.sh?$(date +%s)" |
+  sudo bash -s status
+
+# Live logs
+curl -fsSL "https://raw.githubusercontent.com/tony-wang1990/laowang-sub-converter/main/scripts/deploy.sh?$(date +%s)" |
+  sudo bash -s logs
+
+# Remove the container, keep short link data
+curl -fsSL "https://raw.githubusercontent.com/tony-wang1990/laowang-sub-converter/main/scripts/deploy.sh?$(date +%s)" |
+  sudo bash -s uninstall
+```
+
 ### Docker Compose
+
+Two ways to use it:
+
+- **Pull the image (recommended)**: use the inline `docker-compose.yml` below (GHCR image + `./data` bind mount) and run `docker compose pull && docker compose up -d`.
+- **Repository file**: the repository's own `docker-compose.yml` builds locally (`build: .`) and uses the named volume `laowang-data`; in the repository directory run `docker compose up -d --build`, then check with `docker compose ps` and `curl http://127.0.0.1:3000/healthz`.
 
 ```yaml
 services:
@@ -151,7 +187,7 @@ services:
       PORT: 3000
       DATA_DIR: /app/data
       ALLOW_PRIVATE_SUBSCRIPTION_URLS: "0"
-      PUBLIC_BASE_URL: ""
+      PUBLIC_BASE_URL: "" # set to https://your-domain when using a domain, see "HTTPS and Reverse Proxy"
     ports:
       - "3000:3000"
     volumes:
@@ -234,6 +270,12 @@ sudo chmod 750 /opt/laowang-sub-converter/data
 
 ```http
 GET /api/convert?target=clashmeta&url=https%3A%2F%2Fexample.com%2Fsub
+```
+
+Copy-paste example:
+
+```bash
+curl "http://127.0.0.1:3000/api/convert?target=clashmeta&url=https%3A%2F%2Fexample.com%2Fsub" -o config.yaml
 ```
 
 Common parameters:

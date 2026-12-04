@@ -31,34 +31,43 @@ export async function fetchSubscriptionContent(value, options = {}) {
     for (let redirectCount = 0; redirectCount <= MAX_REDIRECTS; redirectCount += 1) {
         await assertHostAllowed(currentUrl.hostname)
 
-        const response = await fetch(currentUrl, {
-            headers: {
-                'User-Agent': USER_AGENT,
-                Accept: 'text/plain, application/yaml, application/json, */*',
-                ...(options.headers || {})
-            },
-            signal: AbortSignal.timeout(timeoutMs),
-            redirect: 'manual'
-        })
+        let response
+        try {
+            response = await fetch(currentUrl, {
+                headers: {
+                    'User-Agent': USER_AGENT,
+                    Accept: 'text/plain, application/yaml, application/json, */*',
+                    ...(options.headers || {})
+                },
+                signal: AbortSignal.timeout(timeoutMs),
+                redirect: 'manual'
+            })
 
-        if (isRedirect(response.status)) {
-            const location = response.headers.get('location')
-            if (!location) throw httpError(502, 'Subscription redirect is missing a location')
-            if (redirectCount === MAX_REDIRECTS) throw httpError(502, 'Too many subscription redirects')
-            currentUrl = normalizeSubscriptionUrl(new URL(location, currentUrl).toString())
-            continue
+            if (isRedirect(response.status)) {
+                const location = response.headers.get('location')
+                if (!location) throw httpError(502, 'Subscription redirect is missing a location')
+                if (redirectCount === MAX_REDIRECTS) throw httpError(502, 'Too many subscription redirects')
+                currentUrl = normalizeSubscriptionUrl(new URL(location, currentUrl).toString())
+                continue
+            }
+
+            if (!response.ok) {
+                throw httpError(502, `Failed to fetch subscription: HTTP ${response.status}`)
+            }
+
+            const contentLength = Number(response.headers.get('content-length'))
+            if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+                throw httpError(413, `Subscription is larger than ${maxBytes} bytes`)
+            }
+
+            return readLimitedText(response, maxBytes)
+        } catch (error) {
+            if (error && error.status) throw error
+            if (error && (error.name === 'TimeoutError' || error.name === 'AbortError')) {
+                throw httpError(504, 'Subscription fetch timed out')
+            }
+            throw httpError(502, `Failed to fetch subscription: ${error.message}`)
         }
-
-        if (!response.ok) {
-            throw httpError(502, `Failed to fetch subscription: HTTP ${response.status}`)
-        }
-
-        const contentLength = Number(response.headers.get('content-length'))
-        if (Number.isFinite(contentLength) && contentLength > maxBytes) {
-            throw httpError(413, `Subscription is larger than ${maxBytes} bytes`)
-        }
-
-        return readLimitedText(response, maxBytes)
     }
 
     throw httpError(502, 'Failed to fetch subscription')
@@ -75,7 +84,7 @@ export async function assertHostAllowed(hostname) {
     if (!net.isIP(host)) {
         let addresses
         try {
-            addresses = await dns.lookup(host, { all: true, verbatim: true })
+            addresses = await lookupWithTimeout(host)
         } catch {
             throw httpError(502, 'Subscription hostname could not be resolved')
         }
@@ -127,6 +136,20 @@ export function isPrivateHostname(hostname) {
     }
 
     return false
+}
+
+async function lookupWithTimeout(host, timeoutMs = 5000) {
+    let timer
+    try {
+        return await Promise.race([
+            dns.lookup(host, { all: true, verbatim: true }),
+            new Promise((_, reject) => {
+                timer = setTimeout(() => reject(new Error('DNS lookup timed out')), timeoutMs)
+            })
+        ])
+    } finally {
+        clearTimeout(timer)
+    }
 }
 
 function expandIpv6(value) {
