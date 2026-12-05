@@ -38,7 +38,7 @@
 
 <script setup>
 import { ref } from 'vue'
-import { Activity, Github, GitMerge, HeartPulse, Home, Link, Menu, Rocket, X } from 'lucide-vue-next'
+import { Activity, Github, GitMerge, Globe, HeartPulse, Home, Link, Menu, Rocket, X } from 'lucide-vue-next'
 
 const menuOpen = ref(false)
 
@@ -47,6 +47,7 @@ const navItems = [
   { to: '/converter', label: '订阅转换', icon: Rocket },
   { to: '/merge', label: '订阅合并', icon: GitMerge },
   { to: '/health', label: '节点检测', icon: HeartPulse },
+  { to: '/nodeprobe', label: '双线检测', icon: Globe },
   { to: '/shortlink', label: '短链接', icon: Link },
   { to: '/about', label: '部署 API', icon: Activity }
 ]

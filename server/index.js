@@ -8,6 +8,7 @@ import convertRouter from './routes/convert.js'
 import shortlinkRouter from './routes/shortlink.js'
 import healthRouter from './routes/health.js'
 import mergeRouter from './routes/merge.js'
+import nodeprobeRouter from './routes/nodeprobe.js'
 import { getRulePresets } from './utils/rules.js'
 import { targetDefinitions } from './utils/targets.js'
 
@@ -82,6 +83,7 @@ app.use('/api/convert', convertRouter)
 app.use('/api/shortlink', shortlinkRouter)
 app.use('/api/health', healthRouter)
 app.use('/api/merge', mergeRouter)
+app.use('/api/nodeprobe', nodeprobeRouter)
 app.use('/s', shortlinkRouter)
 
 app.get('/api/rules/presets', (req, res) => {

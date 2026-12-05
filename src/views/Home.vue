@@ -123,6 +123,7 @@ const modules = [
   { to: '/converter', title: '订阅转换', desc: '输入订阅地址，生成目标客户端可导入配置、下载文件或二维码。', icon: Rocket },
   { to: '/merge', title: '订阅合并', desc: '批量拉取多个订阅，去重、排序、加地区标识并导出。', icon: GitMerge },
   { to: '/health', title: '节点检测', desc: '从服务器侧检测 TCP 连通性，导出在线节点配置。', icon: HeartPulse },
+  { to: '/nodeprobe', title: '双线节点检测', desc: '凤凰城（北美）与苏黎世（欧洲）双线实时延迟，一眼看出哪条线路更快。', icon: Waypoints },
   { to: '/shortlink', title: '短链接管理', desc: '把长订阅地址变成固定短码，支持访问统计和删除。', icon: Link },
   { to: '/about', title: '部署和 API', desc: '查看一键部署脚本、Docker、API 和生产维护命令。', icon: Server },
   { to: '/converter', title: '二维码导入', desc: '转换结果可生成订阅二维码，分享链格式支持单节点二维码。', icon: QrCode }
