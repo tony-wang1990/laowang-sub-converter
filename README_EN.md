@@ -48,6 +48,7 @@ A self-hosted subscription conversion, merging, health-check and distribution pl
 - **Subscription merging**: pull up to 20 subscriptions in one batch, with exact dedupe, sorting, keyword filtering, renaming and region flags.
 - **Client compatibility filtering**: nodes are emitted only in the formats the target client actually supports; if no node is compatible, the API returns a clear error instead of an empty config.
 - **Node health check**: test TCP reachability and latency from the server and export the online nodes.
+- **Dual-region node probe**: the server fetches live latency from two probe endpoints in parallel — Phoenix (North America) and Zurich (Europe) — and the frontend calls the same-origin `/api/nodeprobe`, so browsers never hit the HTTP probe endpoints directly and no mixed-content warning is triggered. Probe targets are fixed by the two endpoints' allowlists; user-supplied targets are not accepted.
 - **Short links**: turn long subscription URLs into fixed short codes, with click counts, listing and deletion.
 - **QR code import**: conversion results can be rendered as a subscription QR code; supported share-link formats can also generate QR codes.
 - **Rule presets**: basic, standard, developer, gaming and streaming rule templates for YAML clients.
