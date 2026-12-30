@@ -178,6 +178,24 @@ const singBoxNodes = parseSubscription(JSON.stringify({
 }))
 assert.equal(singBoxNodes[0]?.type, 'anytls')
 
+
+// Issue #5: non-direct/reject select groups must also include proxy nodes
+for (const preset of ['standard', 'developer', 'gaming', 'streaming']) {
+    const parsed = yaml.load(convertToTarget(nodes, 'mihomo', { rulePreset: preset }).replace(/^#.*\n/gm, ''))
+    const nodeNames = parsed.proxies.map(p => p.name)
+    for (const group of parsed['proxy-groups']) {
+        if (group.name === '🎯 全球直连') {
+            assert.deepEqual(group.proxies, ['DIRECT'], `${preset}: direct group should only have DIRECT`)
+        } else if (group.name === '🛑 广告拦截') {
+            assert.deepEqual(group.proxies, ['REJECT'], `${preset}: reject group should only have REJECT`)
+        } else {
+            for (const name of nodeNames) {
+                assert.ok(group.proxies.includes(name), `${preset}: group "${group.name}" missing node "${name}"`)
+            }
+        }
+    }
+}
+
 console.log(`protocol matrix passed (${TARGET_DEFINITIONS.length} targets)`)
 
 function assertUnique(values, label) {
