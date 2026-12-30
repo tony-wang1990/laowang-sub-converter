@@ -172,10 +172,11 @@ export function applyRulePreset(nodeNames, presetId = 'basic') {
             .filter(Boolean)
         : []
     const preset = getRulePreset(presetId)
+    const staticGroups = new Set([GROUPS.direct, GROUPS.reject])
     const groups = preset.groups.map(group => {
         const proxies = group.type === 'url-test'
             ? [...names]
-            : [...group.proxies, ...((group.name === GROUPS.select) ? names : [])]
+            : [...group.proxies, ...(staticGroups.has(group.name) ? [] : names)]
 
         return {
             ...group,
